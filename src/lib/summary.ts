@@ -1,5 +1,5 @@
-import { dayInfo, holidayOn, isWeeklyOff, type DayInfo, type Rules } from "./attendance";
-import { fmtTime, istHHmm } from "./time";
+import { dayInfo, holidayOn, isWeeklyOff, rulesFrom, type DayInfo, type Rules } from "./attendance";
+import { addDaysKey, daysBetween, fmtKey, fmtTime, istHHmm, toKey } from "./time";
 import { keepsAttendance, type LoginRequest, type PublicUser, type Scope } from "./types";
 
 /** One day, told as a short story for admins. Pure: no storage access. */
@@ -99,4 +99,65 @@ export function buildDaySummary(date: string, scope: Scope, rules: Rules, now = 
   if (!s.onLeave.length && !s.remote.length && !s.leftEarly.length && !s.late.length && !s.absent.length)
     h.push("Everyone was in the office on time and stayed the full day.");
   return s;
+}
+
+export interface ReviewItem {
+  title: string;
+  detail: string;
+  href: string;
+}
+
+const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
+const some = (names: string[]) => {
+  const u = [...new Set(names)];
+  return u.length > 3 ? `${u.slice(0, 2).join(", ")} and ${u.length - 2} more` : list(u);
+};
+
+/** What an admin should look at right after logging in. Decisions come first. */
+export function buildReview(scope: Scope, now = Date.now()): ReviewItem[] {
+  const { me } = scope;
+  const rules = rulesFrom(scope);
+  const yesterday = addDaysKey(toKey(now), -1);
+  const nameOf = (id: string) => first(scope.users.find((u) => u.id === id) ?? me);
+  const items: ReviewItem[] = [];
+
+  const logins = scope.loginRequests.filter((r) => r.status === "pending" && r.userId !== me.id);
+  if (logins.length)
+    items.push({
+      title: plural(logins.length, "login request"),
+      detail: `${some(logins.map((r) => nameOf(r.userId)))} waiting to log in from outside`,
+      href: "/requests",
+    });
+
+  const leaves = scope.leaves.filter((l) => l.status === "pending" && (l.userId !== me.id || me.role === "super_admin"));
+  if (leaves.length)
+    items.push({
+      title: plural(leaves.length, "leave request"),
+      detail:
+        leaves.length === 1
+          ? `${nameOf(leaves[0].userId)}, ${leaves[0].from === leaves[0].to ? "" : `${fmtKey(leaves[0].from, "d MMM")} to `}${fmtKey(leaves[0].to, "d MMM")}`
+          : some(leaves.map((l) => nameOf(l.userId))),
+      href: "/leaves",
+    });
+
+  const missing = daysBetween(addDaysKey(yesterday, -6), yesterday).flatMap((d) =>
+    buildDaySummary(d, scope, rules, now).missingCheckout.map((r) => first(r.user))
+  );
+  if (missing.length)
+    items.push({
+      title: plural(missing.length, "missing check-out"),
+      detail: `${some(missing)}, in the last 7 days`,
+      href: "/team-attendance",
+    });
+
+  const y = buildDaySummary(yesterday, scope, rules, now);
+  const bits = [
+    y.absent.length && `${y.absent.length} absent`,
+    y.onLeave.length && `${y.onLeave.length} on leave`,
+    y.late.length && `${y.late.length} late`,
+    y.leftEarly.length && `${y.leftEarly.length} left early`,
+    y.remote.length && `${y.remote.length} remote`,
+  ].filter(Boolean);
+  if (bits.length) items.push({ title: "Yesterday", detail: bits.join(", "), href: "/summary" });
+  return items;
 }

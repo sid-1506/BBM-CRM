@@ -10,6 +10,7 @@ import {
   Inbox,
   LayoutGrid,
   LogOut,
+  MapPin,
   Menu,
   Newspaper,
   Plus,
@@ -43,6 +44,7 @@ export const ROUTES: Route[] = [
   { href: "/overview", label: "Home", icon: Home, group: "Main menu", min: "employee" },
   { href: "/attendance", label: "My Attendance", icon: CalendarCheck, group: "Main menu", min: "employee" },
   { href: "/leaves", label: "Leaves", icon: CalendarDays, group: "Main menu", min: "employee" },
+  { href: "/map", label: "Map", icon: MapPin, group: "Main menu", min: "employee" },
   { href: "/profile", label: "Profile", icon: UserRound, group: "Main menu", min: "employee" },
   { href: "/summary", label: "Daily Summary", icon: Newspaper, group: "Team", min: "admin" },
   { href: "/team", label: "Team Today", icon: LayoutGrid, group: "Team", min: "admin" },
@@ -95,8 +97,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     );
   if (!scope)
     return (
-      <div className="grid min-h-dvh place-items-center">
-        <Spinner label="Loading your workspace" />
+      <div className="grid min-h-dvh place-items-center bg-[#fdf3f8] lg:bg-[#faf8f5]">
+        <Spinner label="Loading your workspace" className="late-in" />
       </div>
     );
   return (
@@ -191,7 +193,7 @@ function Frame({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     if (skip) router.replace("/overview");
   }, [skip, router]);
-  const main = mine.filter((r) => r.group === "Main menu" && r.href !== "/profile");
+  const main = mine.filter((r) => r.group === "Main menu" && r.href !== "/profile" && r.href !== "/map");
   const dock = [...main, ...mine.filter((r) => (isAdmin ? r.href === "/requests" : r.href === "/profile"))];
 
   const logout = async () => {
@@ -200,9 +202,14 @@ function Frame({ children }: { children: React.ReactNode }) {
   };
 
   return (
-    <div className="app-page min-h-dvh bg-white lg:pl-[272px]">
+    <div className="app-page isolate min-h-dvh bg-[#fdf3f8] lg:pl-[272px]">
+      {/* Phone and tablet: the logo colours drift behind every page. */}
+      <div aria-hidden className="pointer-events-none fixed inset-0 -z-10 overflow-hidden lg:hidden">
+        <Colors className="colors-page" />
+      </div>
+
       {/* Desktop: every place in the app, always on the left. */}
-      <aside className="fixed inset-y-0 left-0 z-40 hidden w-[272px] overflow-hidden bg-[#fdf3f8] lg:block">
+      <aside className="panel-in fixed inset-y-0 left-0 z-40 hidden w-[272px] overflow-hidden bg-[#fdf3f8] lg:block">
         <Colors className="colors-panel" />
         <div className="relative flex h-full flex-col overflow-y-auto px-6 pb-5 pt-6">
           <Link href="/overview" aria-label="Home" className="self-start">
@@ -222,7 +229,7 @@ function Frame({ children }: { children: React.ReactNode }) {
                   {r.label}
                   {r.href === "/requests" && <Count n={badge} />}
                   {on ? (
-                    <span aria-hidden className="ml-auto h-2.5 w-2.5 rounded-full bg-leaf" />
+                    <span aria-hidden className="ml-auto h-2.5 w-2.5 rounded-full bg-berry" />
                   ) : (
                     <ArrowUpRight aria-hidden size={16} strokeWidth={1.7} className="ml-auto -translate-x-1 opacity-0 transition duration-200 group-hover:translate-x-0 group-hover:opacity-100" />
                   )}
@@ -241,7 +248,7 @@ function Frame({ children }: { children: React.ReactNode }) {
         </div>
       </aside>
 
-      <header className="sticky top-0 z-40 bg-white/95 backdrop-blur lg:hidden">
+      <header className="animate-fade sticky top-0 z-40 bg-[#fdf3f8]/75 backdrop-blur-lg lg:hidden">
         <div className="flex h-[72px] items-center gap-2 px-5 sm:px-8">
           <Link href="/overview" aria-label="Home">
             <Logo />
@@ -302,7 +309,7 @@ function Frame({ children }: { children: React.ReactNode }) {
                     className={`menu-row group relative flex min-h-[54px] items-center overflow-hidden text-[28px] font-semibold tracking-[-0.045em] ${on ? "text-berry" : "text-ink"}`}
                   >
                     <span className="menu-word flex flex-1 items-center gap-3">
-                      {on && <span aria-hidden className="h-2.5 w-2.5 rounded-full bg-leaf" />}
+                      {on && <span aria-hidden className="h-2.5 w-2.5 rounded-full bg-berry" />}
                       {r.label}
                       {r.href === "/requests" && <Count n={badge} />}
                       <ArrowUpRight aria-hidden size={20} strokeWidth={1.6} className="ml-auto opacity-60 transition-transform duration-200 group-active:-translate-y-0.5 group-active:translate-x-0.5" />
@@ -327,7 +334,7 @@ function Frame({ children }: { children: React.ReactNode }) {
 
       {/* Mobile dock: the few places people need every day. */}
       <div className="pointer-events-none fixed inset-x-0 bottom-0 z-30 flex items-center justify-between px-5 pb-[max(1rem,env(safe-area-inset-bottom))] lg:hidden">
-        <nav aria-label="Quick" className="pointer-events-auto flex gap-1 rounded-full bg-ink p-1.5">
+        <nav aria-label="Quick" className="pointer-events-auto flex gap-1 rounded-full bg-white/40 p-1.5 shadow-[0_4px_24px_rgb(82_15_48/0.16)] ring-1 ring-white/60 backdrop-blur-xl">
           {dock.map((r) => {
             const on = pathname === r.href;
             return (
@@ -336,10 +343,10 @@ function Frame({ children }: { children: React.ReactNode }) {
                 href={r.href}
                 aria-label={r.label}
                 aria-current={on ? "page" : undefined}
-                className={`relative grid h-12 w-12 place-items-center rounded-full ${on ? "bg-white text-ink" : "text-white/75"}`}
+                className={`relative grid h-12 w-12 place-items-center rounded-full ${on ? "bg-berry text-white" : "text-ink"}`}
               >
                 <r.icon size={21} strokeWidth={1.7} />
-                {r.href === "/requests" && badge > 0 && <span className="absolute right-2.5 top-2.5 h-2 w-2 rounded-full bg-pink" />}
+                {r.href === "/requests" && badge > 0 && <span className={`absolute right-2.5 top-2.5 h-2 w-2 rounded-full ${on ? "bg-white" : "bg-berry"}`} />}
               </Link>
             );
           })}

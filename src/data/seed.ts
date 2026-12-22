@@ -7,6 +7,7 @@ import type {
   RequestStatus,
   Settings,
   User,
+  Coords,
 } from "@/lib/types";
 import { countWorkingDays, isWorkingDay } from "@/lib/attendance";
 import { addDaysKey, atIST, todayKey } from "@/lib/time";
@@ -16,7 +17,7 @@ import { addDaysKey, atIST, todayKey } from "@/lib/time";
  * Attendance and leaves are generated relative to today's date.
  */
 
-export const DB_VERSION = 1;
+export const DB_VERSION = 2;
 
 export const DEFAULT_SETTINGS: Settings = {
   officeLat: 19.456389096351103,
@@ -68,6 +69,45 @@ const hhmm = (minutes: number) =>
   `${String(Math.floor(minutes / 60)).padStart(2, "0")}:${String(
     Math.floor(minutes % 60)
   ).padStart(2, "0")}`;
+
+// Places around Mumbai for the demo days worked away from the office.
+const DEMO_PLACES: [number, number][] = [
+  [19.1197, 72.8464],
+  [19.0596, 72.8295],
+  [19.3919, 72.8397],
+  [19.2307, 72.8567],
+  [19.2183, 72.9781],
+  [18.9256, 72.8242],
+];
+
+/**
+ * Fills in locations for entries saved before the map existed: sample ones for
+ * demo entries, and the approved request's position for real remote check-ins.
+ */
+export function addPlaces(db: DB): DB {
+  for (const a of db.attendance) {
+    if (!a.checkIn || a.checkInAt) continue;
+    if (!a.demo) {
+      const q = db.loginRequests.find((x) => x.userId === a.userId && x.date === a.date && x.status === "approved");
+      if (q && a.mode === "remote") a.checkInAt = { lat: q.lat, lng: q.lng, accuracy: q.accuracy };
+      continue;
+    }
+    if (a.corrected) continue;
+    const r = rng(`place:${a.userId}:${a.date}`);
+    const [lat, lng] =
+      a.mode === "remote"
+        ? DEMO_PLACES[Math.floor(r() * DEMO_PLACES.length)]
+        : [DEFAULT_SETTINGS.officeLat, DEFAULT_SETTINGS.officeLng];
+    const near = (): Coords => ({
+      lat: lat + (r() - 0.5) * 0.0008,
+      lng: lng + (r() - 0.5) * 0.0008,
+      accuracy: Math.round(8 + r() * 25),
+    });
+    a.checkInAt = near();
+    if (a.checkOut) a.checkOutAt = near();
+  }
+  return db;
+}
 
 export function buildSeed(today: string = todayKey()): DB {
   const settings: Settings = structuredClone(DEFAULT_SETTINGS);
@@ -164,7 +204,7 @@ export function buildSeed(today: string = todayKey()): DB {
     }
   }
 
-  return {
+  return addPlaces({
     version: DB_VERSION,
     seededOn: today,
     users: structuredClone(SEED_USERS),
@@ -174,5 +214,5 @@ export function buildSeed(today: string = todayKey()): DB {
     holidays,
     settings,
     audit: [],
-  };
+  });
 }

@@ -22,6 +22,7 @@ import {
   beginLogin,
   cancelLoginRequest,
   dismissPendingLogin,
+  fetchScope,
   finalizeApprovedLogin,
   getPendingLoginRequest,
   getSessionUserId,
@@ -31,8 +32,9 @@ import {
   subscribe,
 } from "@/lib/db";
 import { fmtDistance, GeoError, getPosition, type GeoErrorKind } from "@/lib/geo";
+import { buildReview, type ReviewItem } from "@/lib/summary";
 import { fmtDateTime } from "@/lib/time";
-import { ROLE_LABEL, type Coords, type PublicUser } from "@/lib/types";
+import { isAdminRole, ROLE_LABEL, type Coords, type PublicUser } from "@/lib/types";
 
 type Stage =
   | { s: "boot" }
@@ -42,7 +44,7 @@ type Stage =
   | { s: "away"; user: PublicUser; coords: Coords; distance: number; weak: boolean }
   | { s: "geoerror"; user: PublicUser; kind: GeoErrorKind }
   | { s: "waiting" }
-  | { s: "welcome"; name: string };
+  | { s: "welcome"; name: string; review?: ReviewItem[] };
 
 const msg = (e: unknown) => (e instanceof Error ? e.message : "Something went wrong. Please try again.");
 
@@ -59,9 +61,13 @@ export default function LoginPage() {
 
   // Greets the person by name, then opens the app.
   const enter = useCallback(
-    (name: string) => {
-      setStage({ s: "welcome", name });
+    async (name: string) => {
       router.prefetch("/overview");
+      const id = await getSessionUserId();
+      const scope = id ? await fetchScope(id).catch(() => null) : null;
+      // Admins see what needs their review and go in when they are ready.
+      if (scope && isAdminRole(scope.me.role)) return setStage({ s: "welcome", name, review: buildReview(scope) });
+      setStage({ s: "welcome", name });
       setTimeout(() => router.replace("/overview"), WELCOME_MS);
     },
     [router]
@@ -85,15 +91,27 @@ export default function LoginPage() {
   const back = useCallback(() => setStage({ s: "form" }), []);
 
   return (
-    <div className="login-page relative min-h-dvh overflow-hidden bg-[#faf8f5]">
+    <div className="login-page relative flex min-h-dvh flex-col overflow-hidden bg-[#faf8f5]">
       <Colors className="colors-login" />
-      {stage.s === "welcome" && <Welcome name={stage.name} />}
-      <div className="relative mx-auto max-w-[1120px] px-5 pb-12 sm:px-8">
-        <div className="flex h-[72px] items-center lg:h-[88px]">
-          <Logo className="h-12 lg:h-14" />
+      {stage.s === "welcome" && <Welcome name={stage.name} review={stage.review} onEnter={(href) => router.replace(href)} />}
+      <div className="relative mx-auto w-full max-w-[1120px] px-5 pb-12 sm:px-8">
+        <div className="flex h-24 items-center lg:h-[88px]">
+          <Logo className="h-[68px] lg:h-14" />
         </div>
         <div className="grid gap-9 pt-8 lg:grid-cols-[minmax(0,1fr)_400px] lg:gap-20 lg:pt-[12vh]">
-          <p className="animate-rise text-balance text-[42px] font-semibold leading-[1.02] tracking-[-0.05em] text-ink sm:text-6xl lg:text-[76px]">
+          {/* Phone: "Welcome Crew", with Crew arriving letter by letter. */}
+          <p aria-label="Welcome Crew" className="text-[60px] font-semibold leading-none tracking-[-0.055em] text-ink sm:text-7xl lg:hidden">
+            <span aria-hidden className="welcome-line block text-soft">Welcome</span>
+            <span aria-hidden className="-mx-[0.08em] block overflow-hidden px-[0.08em] pb-[0.12em] pt-[0.04em]">
+              {["C", "r", "e", "w"].map((l, i) => (
+                <span key={l} className="welcome-letter" style={{ animationDelay: `${0.25 + i * 0.08}s` }}>
+                  {l}
+                </span>
+              ))}
+            </span>
+          </p>
+          <p className="welcome-item -mt-7 text-xl font-medium tracking-[-0.025em] text-ink/80 [animation-delay:0.75s] lg:hidden">Let&apos;s get you checked in.</p>
+          <p className="hidden animate-rise text-balance text-[76px] font-semibold leading-[1.02] tracking-[-0.05em] text-ink lg:block">
             <span className="block text-soft">Hi there,</span>
             let&apos;s get you checked in.
           </p>
@@ -112,7 +130,7 @@ export default function LoginPage() {
               <Panel
                 icon={<MapPin size={26} />}
                 title={`Hi ${stage.user.name.split(" ")[0]}, one more step`}
-                text="We need your location once, right now, to confirm you are at the office. It is only used to measure the distance to the office and mark your check-in. It is not tracked in the background."
+                text="We need your location once, right now, to confirm you are at the office. It is saved with your check-in, and you and your admins can see it on the map. The same happens when you check out. It is not tracked in between."
               >
                 <ul className="mb-6 space-y-2 text-[15px] text-ink">
                   <li>Within 100 m of the office: you are logged in and checked in.</li>
@@ -139,6 +157,19 @@ export default function LoginPage() {
           </div>
         </div>
       </div>
+      <footer className="relative mt-auto flex justify-center pb-[max(1rem,env(safe-area-inset-bottom))]">
+        <a
+          href="https://www.voyagerstudio.in"
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="Made by Voyager. Opens the Voyager website"
+          className="inline-flex min-h-11 items-center gap-1.5 px-3 text-xs text-ink/75 hover:text-ink"
+        >
+          Made by
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/voyager.svg" alt="" width={90} height={28} className="h-7 w-auto" />
+        </a>
+      </footer>
     </div>
   );
 }

@@ -1,4 +1,4 @@
-import { buildSeed, DB_VERSION } from "@/data/seed";
+import { addPlaces, buildSeed, DB_VERSION } from "@/data/seed";
 import type { DB } from "@/lib/types";
 
 /**
@@ -35,6 +35,12 @@ export function readDB(): DB {
     try {
       const db = JSON.parse(raw) as DB;
       if (db.version === DB_VERSION) return db;
+      if (db.version === 1) {
+        // Version 2 added locations. Everything already saved is kept.
+        const next = { ...addPlaces(db), version: DB_VERSION };
+        window.localStorage.setItem(KEY, JSON.stringify(next));
+        return next;
+      }
     } catch {
       // fall through and reseed
     }

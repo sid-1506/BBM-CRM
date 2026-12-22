@@ -60,15 +60,16 @@ function actor(db: DB, id: string, need: "any" | "admin" | "super" = "any") {
 }
 
 /** Only the first check-in of the day counts. */
-function markCheckIn(db: DB, userId: string, at: string, mode?: WorkMode) {
+function markCheckIn(db: DB, userId: string, at: string, mode: WorkMode, where: Coords) {
   const date = toKey(at);
   const rec = db.attendance.find((a) => a.userId === userId && a.date === date);
   if (rec?.checkIn) return;
   if (rec) {
     rec.checkIn = at;
     rec.mode = mode;
+    rec.checkInAt = where;
   } else {
-    db.attendance.push({ id: uid("a"), userId, date, checkIn: at, mode });
+    db.attendance.push({ id: uid("a"), userId, date, checkIn: at, mode, checkInAt: where });
   }
 }
 
@@ -164,7 +165,7 @@ export async function submitLocation(
     return { step: "weak", distance, accuracy: coords.accuracy };
   if (distance > radiusM)
     return { step: "outside", distance, accuracy: coords.accuracy };
-  markCheckIn(db, u.id, new Date().toISOString(), "office");
+  markCheckIn(db, u.id, new Date().toISOString(), "office", coords);
   writeDB(db);
   session.setSessionUser(u.id);
   return { step: "in" };
@@ -306,7 +307,8 @@ export async function fetchScope(actorId: string): Promise<Scope | null> {
 /* Attendance                                                          */
 /* ------------------------------------------------------------------ */
 
-export async function checkOut(actorId: string) {
+/** The location is saved when there is one, but a missing one never blocks a check-out. */
+export async function checkOut(actorId: string, coords?: Coords) {
   await tick();
   const db = readDB();
   const u = actor(db, actorId);
@@ -316,6 +318,7 @@ export async function checkOut(actorId: string) {
   if (!rec?.checkIn) return fail("You have not checked in today.");
   if (rec.checkOut) return fail("You have already checked out today.");
   rec.checkOut = new Date().toISOString();
+  rec.checkOutAt = coords;
   writeDB(db);
 }
 
@@ -350,6 +353,7 @@ export async function checkInAgain(actorId: string, coords?: Coords) {
   });
   db.audit = db.audit.slice(0, 200);
   rec.checkOut = undefined;
+  rec.checkOutAt = undefined;
   writeDB(db);
 }
 
@@ -373,7 +377,7 @@ export async function decideLoginRequest(
   req.note = note.trim() || undefined;
   // Remote check-in uses the time the person first asked, not the approval time.
   if (decision === "approved")
-    markCheckIn(db, req.userId, req.createdAt, "remote");
+    markCheckIn(db, req.userId, req.createdAt, "remote", { lat: req.lat, lng: req.lng, accuracy: req.accuracy });
   writeDB(db);
 }
 
@@ -416,8 +420,12 @@ export async function correctAttendance(actorId: string, input: CorrectionInput)
   }
   const keep = (iso: string | undefined, hhmm: string) =>
     !hhmm ? undefined : iso && istHHmm(iso) === hhmm ? iso : atIST(input.date, hhmm);
-  rec.checkIn = keep(rec.checkIn, input.checkIn);
-  rec.checkOut = keep(rec.checkOut, input.checkOut);
+  // A location only belongs to the moment it was measured, so a new time drops it.
+  const [oldIn, oldOut] = [rec.checkIn, rec.checkOut];
+  rec.checkIn = keep(oldIn, input.checkIn);
+  rec.checkOut = keep(oldOut, input.checkOut);
+  if (rec.checkIn !== oldIn) rec.checkInAt = undefined;
+  if (rec.checkOut !== oldOut) rec.checkOutAt = undefined;
   rec.mode = input.checkIn ? input.mode || rec.mode || "office" : undefined;
   rec.statusOverride = input.statusOverride || undefined;
   rec.corrected = true;

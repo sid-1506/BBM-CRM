@@ -41,6 +41,8 @@ export interface AttendanceRecord {
   date: string; // yyyy-MM-dd in Asia/Kolkata
   checkIn?: string; // ISO timestamp
   checkOut?: string; // ISO timestamp
+  checkInAt?: Coords; // where they were, when known
+  checkOutAt?: Coords;
   mode?: WorkMode;
   statusOverride?: Status;
   corrected?: boolean;

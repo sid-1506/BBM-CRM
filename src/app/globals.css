@@ -121,9 +121,25 @@ button:not(:disabled),
   60% { color: #d594b4; }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .welcome-out { animation: welcome-out 0.35s 2.2s cubic-bezier(0.6, 0, 0.9, 0.4) forwards; }
+  .welcome-out { animation: welcome-out 0.4s 2.1s cubic-bezier(0.6, 0, 0.9, 0.4) forwards; }
+  .welcome-fill-auto { animation: welcome-fill 0.8s 2.1s cubic-bezier(0.5, 0, 0.4, 1) forwards; }
 }
+.welcome-fill-auto { --x: 50%; --y: 100%; clip-path: circle(0 at var(--x) var(--y)); }
+.welcome-fill { animation: welcome-fill 0.8s cubic-bezier(0.5, 0, 0.4, 1) both; }
+@keyframes welcome-fill {
+  from { clip-path: circle(0 at var(--x) var(--y)); }
+  to { clip-path: circle(142vmax at var(--x) var(--y)); }
+}
+/* The app arriving: the side panel slides in while the page rises. */
+.panel-in { animation: panel-in 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+@keyframes panel-in { from { transform: translateX(-100%); } }
+/* Short loads show nothing; only slow ones get the spinner. */
+.late-in { animation: fade 0.3s 0.5s both; }
 @keyframes welcome-out { to { opacity: 0; transform: translateY(-48px); } }
+/* Admins read a list here, so the colours step back behind the words. */
+.welcome-review .blob { opacity: 0.4; }
+.welcome-item { animation: rise 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.welcome-leave { animation: welcome-out 0.3s cubic-bezier(0.6, 0, 0.9, 0.4) forwards; }
 .welcome-line {
   animation: rise 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
@@ -165,6 +181,35 @@ button:not(:disabled),
 @keyframes menu-pink { to { transform: translate(-6vw, 30vh) scale(1.1); } }
 @keyframes menu-leaf { to { transform: translate(4vw, -30vh) scale(1.1); } }
 @keyframes menu-berry { to { transform: translate(-48vw, -14vh) scale(1.1); } }
+/* Map: muted streets so the brand-coloured pins stand out. */
+.map .leaflet-tile-pane { filter: grayscale(1) contrast(0.92) brightness(1.06); }
+.map .leaflet-container, .map.leaflet-container { font-family: var(--font-sans); background: var(--color-bg); }
+.map .leaflet-popup-content { margin: 14px 18px; font-size: 14px; line-height: 1.45; }
+.map .leaflet-popup-content-wrapper { border-radius: 16px; box-shadow: 0 6px 24px rgb(15 11 13 / 0.18); }
+.map-pin {
+  display: grid; place-items: center; width: 36px; height: 36px; border-radius: 9999px;
+  border: 2px solid #fff; color: #fff; font-size: 12px; font-weight: 600;
+  box-shadow: 0 2px 8px rgb(15 11 13 / 0.3);
+}
+.map-pin-in { background: #2f6b1e; }
+.map-pin-out { background: #520f30; }
+.map-pin-many { background: #0f0b0d; }
+
+/* Phone pages sit on the moving colours, so text, lines and fills are tuned to stay readable. */
+@media (max-width: 63.99rem) {
+  .app-page {
+    --color-muted: #574e52;
+    --color-soft: #756b70;
+    --color-line: rgb(82 15 48 / 0.18);
+    --color-bg: rgb(255 255 255 / 0.65);
+  }
+  .app-page [role="dialog"] { --color-bg: #f5f4f5; --color-line: #e7e4e6; }
+}
+.colors-page { animation: fade 0.8s ease-out both; }
+.colors-page .menu-blob-pink { opacity: 0.6; }
+.colors-page .menu-blob-leaf { opacity: 0.35; }
+.colors-page .menu-blob-berry { opacity: 0.25; }
+
 /* Desktop pages sit on plain off-white, with fills and lines a step darker to match. */
 @media (min-width: 64rem) {
   .app-page {

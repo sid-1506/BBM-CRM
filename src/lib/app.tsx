@@ -2,7 +2,7 @@
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { useToast } from "@/components/toast";
-import { indexAttendance, type Rules } from "./attendance";
+import { rulesFrom, type Rules } from "./attendance";
 import { isAdminRole, type PublicUser, type Scope } from "./types";
 
 export interface AppState {
@@ -44,13 +44,7 @@ export function AppProvider({ scope, children }: { scope: Scope; children: React
     return {
       scope,
       me: scope.me,
-      rules: {
-        index: indexAttendance(scope.attendance),
-        leaves: scope.leaves,
-        holidays: scope.holidays,
-        settings: scope.settings,
-        trackedFrom: scope.trackedFrom,
-      },
+      rules: rulesFrom(scope),
       isAdmin: isAdminRole(scope.me.role),
       isSuper: scope.me.role === "super_admin",
       userName: (id) => (id && names.get(id)) || "Admin",

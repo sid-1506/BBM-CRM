@@ -3,6 +3,7 @@ import type {
   Holiday,
   LeaveRequest,
   LeaveType,
+  Scope,
   Settings,
   Status,
   WorkMode,
@@ -44,6 +45,14 @@ export const indexAttendance = (records: AttendanceRecord[]) => {
   for (const r of records) m.set(attKey(r.userId, r.date), r);
   return m;
 };
+
+export const rulesFrom = (scope: Scope): Rules => ({
+  index: indexAttendance(scope.attendance),
+  leaves: scope.leaves,
+  holidays: scope.holidays,
+  settings: scope.settings,
+  trackedFrom: scope.trackedFrom,
+});
 
 export const isWeeklyOff = (date: string, s: Settings) =>
   s.weeklyOff.includes(dayOfWeek(date));

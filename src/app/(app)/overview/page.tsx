@@ -76,7 +76,11 @@ export default function OverviewPage() {
 
   const doCheckOut = async () => {
     setBusy(true);
-    await run(() => checkOut(me.id), "You are checked out. See you tomorrow!");
+    const coords = await getPosition().catch(() => undefined);
+    await run(
+      () => checkOut(me.id, coords),
+      coords ? "You are checked out. See you tomorrow!" : "You are checked out, but your location could not be saved."
+    );
     setBusy(false);
     setConfirm(false);
   };
@@ -228,7 +232,7 @@ export default function OverviewPage() {
         onConfirm={doCheckOut}
         loading={busy}
         title="Check out for today?"
-        text={`You have worked ${fmtDuration(info.minutes ?? 0)} today. Checked out by mistake? You can check in again from Home.`}
+        text={`You have worked ${fmtDuration(info.minutes ?? 0)} today. Your location is saved with your check-out. Checked out by mistake? You can check in again from Home.`}
         confirmLabel="Yes, check out"
       />
     </>
