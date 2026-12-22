@@ -1,0 +1,248 @@
+@import "tailwindcss";
+
+@theme {
+  --color-berry: #520f30;
+  --color-berry-hover: #64203b;
+  --color-pink: #d594b4;
+  --color-blush: #f6eff2;
+  --color-leaf: #5fae45;
+  --color-leaf-dark: #2f6b1e;
+  --color-ink: #0f0b0d;
+  --color-muted: #6e686b;
+  --color-bg: #f5f4f5;
+  --color-soft: #8b8588;
+  --color-line: #e7e4e6;
+  --font-sans: var(--font-app), ui-sans-serif, system-ui, sans-serif;
+  --animate-fade: fade 0.2s ease-out both;
+  --animate-pop: pop 0.2s ease-out both;
+  --animate-slide: slide 0.22s ease-out both;
+  --animate-toast: toast 0.22s ease-out both;
+  --animate-drop: drop 0.2s ease-out both;
+  --animate-sheet: sheet 0.26s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  --animate-rise: rise 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  --animate-grow: grow 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+@keyframes fade {
+  from { opacity: 0; }
+}
+@keyframes pop {
+  from { opacity: 0; transform: translateY(8px) scale(0.98); }
+}
+@keyframes slide {
+  from { transform: translateX(-100%); }
+}
+@keyframes toast {
+  from { opacity: 0; transform: translateY(12px); }
+}
+@keyframes drop {
+  from { opacity: 0; transform: translateY(-8px) scale(0.98); }
+}
+@keyframes sheet {
+  from { transform: translateY(-100%); }
+}
+@keyframes rise {
+  from { opacity: 0; transform: translateY(16px); }
+}
+@keyframes grow {
+  from { transform: scaleY(0); }
+}
+@keyframes pulse-ring {
+  0% { box-shadow: 0 0 0 0 rgb(213 148 180 / 0.55); }
+  100% { box-shadow: 0 0 0 22px rgb(213 148 180 / 0); }
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  background: #fff;
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+button,
+a,
+select,
+input,
+textarea {
+  transition: background-color 0.18s ease, border-color 0.18s ease,
+    color 0.18s ease, box-shadow 0.18s ease, opacity 0.18s ease;
+}
+
+button:not(:disabled),
+[role="button"] {
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-berry);
+  outline-offset: 2px;
+  border-radius: 8px;
+}
+
+/* Drifting brand colours behind the welcome screen. */
+.blob {
+  position: absolute;
+  border-radius: 9999px;
+  filter: blur(70px);
+  will-change: transform;
+}
+.blob-a {
+  width: 75vmax; height: 75vmax; right: -30vmax; top: -38vmax;
+  background: #d594b4;
+  animation: drift-a 2.6s ease-in-out infinite alternate;
+}
+.blob-b {
+  width: 60vmax; height: 60vmax; left: -26vmax; bottom: -40vmax;
+  background: #2b0617;
+  animation: drift-b 2.2s ease-in-out infinite alternate;
+}
+.blob-c {
+  width: 26vmax; height: 26vmax; right: -4vmax; bottom: -14vmax;
+  background: #5fae45;
+  opacity: 0.75;
+  animation: drift-c 2.4s ease-in-out infinite alternate;
+}
+@keyframes drift-a { to { transform: translate(-16vmax, 12vmax) scale(1.15); } }
+@keyframes drift-b { to { transform: translate(18vmax, -10vmax) scale(1.2); } }
+@keyframes drift-c { to { transform: translate(-20vmax, -6vmax) scale(1.3); } }
+/* Each letter of the name swings up from below, flashing pink before it settles white. */
+.welcome-letter {
+  display: inline-block;
+  transform-origin: 0 100%;
+  animation: welcome-letter 0.8s cubic-bezier(0.2, 1.2, 0.3, 1) both;
+}
+@keyframes welcome-letter {
+  from { transform: translateY(125%) rotate(14deg); color: #d594b4; }
+  60% { color: #d594b4; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .welcome-out { animation: welcome-out 0.35s 2.2s cubic-bezier(0.6, 0, 0.9, 0.4) forwards; }
+}
+@keyframes welcome-out { to { opacity: 0; transform: translateY(-48px); } }
+.welcome-line {
+  animation: rise 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+/* Mobile menu: circle reveal, moving logo colours, lines that draw themselves. */
+.menu-open { animation: menu-open 0.6s cubic-bezier(0.7, 0, 0.2, 1) both; }
+.menu-close { animation: menu-close 0.35s cubic-bezier(0.7, 0, 0.3, 1) both; }
+@keyframes menu-open {
+  from { clip-path: circle(0 at calc(100% - 32px) 36px); }
+  to { clip-path: circle(150vmax at calc(100% - 32px) 36px); }
+}
+@keyframes menu-close {
+  from { clip-path: circle(110vmax at calc(100% - 32px) 36px); }
+  to { clip-path: circle(0 at calc(100% - 32px) 36px); }
+}
+.menu-blob {
+  position: absolute;
+  border-radius: 9999px;
+  filter: blur(56px);
+  will-change: transform;
+}
+.menu-blob-pink {
+  width: 120vw; height: 120vw; right: -60vw; top: 4vh;
+  background: #d594b4;
+  animation: menu-pink 7s ease-in-out infinite alternate;
+}
+.menu-blob-leaf {
+  width: 80vw; height: 80vw; left: -48vw; top: 46vh;
+  background: #5fae45;
+  opacity: 0.5;
+  animation: menu-leaf 8s ease-in-out infinite alternate;
+}
+.menu-blob-berry {
+  width: 100vw; height: 100vw; right: -40vw; bottom: -30vh;
+  background: #8a2c58;
+  opacity: 0.42;
+  animation: menu-berry 6s ease-in-out infinite alternate;
+}
+@keyframes menu-pink { to { transform: translate(-6vw, 30vh) scale(1.1); } }
+@keyframes menu-leaf { to { transform: translate(4vw, -30vh) scale(1.1); } }
+@keyframes menu-berry { to { transform: translate(-48vw, -14vh) scale(1.1); } }
+/* Desktop pages sit on plain off-white, with fills and lines a step darker to match. */
+@media (min-width: 64rem) {
+  .app-page {
+    --color-bg: #f0ece7;
+    --color-line: #e3ddd7;
+    background: #faf8f5;
+  }
+}
+/* The same colours sized for the desktop side panel. */
+.colors-panel .menu-blob-pink { width: 300px; height: 300px; right: -150px; top: 14%; }
+.colors-panel .menu-blob-leaf { width: 230px; height: 230px; left: -130px; top: 48%; }
+.colors-panel .menu-blob-berry { width: 300px; height: 300px; right: -110px; bottom: -150px; }
+/* Login: the colours fill the whole page, so text and lines go a step darker. */
+.login-page {
+  --color-muted: #4f474b;
+  --color-soft: #756d71;
+  --color-line: rgb(15 11 13 / 0.16);
+  --color-bg: rgb(255 255 255 / 0.6);
+}
+.login-page [role="alert"] { color: #6b0f12; }
+.colors-login .menu-blob { filter: blur(80px); }
+.colors-login .menu-blob-pink { width: 58vmax; height: 58vmax; right: -20vmax; top: -26vmax; animation-name: login-pink; }
+.colors-login .menu-blob-leaf { width: 40vmax; height: 40vmax; left: -20vmax; top: auto; bottom: -8vmax; animation-name: login-leaf; }
+.colors-login .menu-blob-berry { width: 44vmax; height: 44vmax; right: 8vmax; bottom: -32vmax; animation-name: login-berry; }
+@keyframes login-pink { to { transform: translate(-14vmax, 10vmax) scale(1.1); } }
+@keyframes login-leaf { to { transform: translate(8vmax, -12vmax) scale(1.15); } }
+@keyframes login-berry { to { transform: translate(-12vmax, -6vmax) scale(1.1); } }
+.line-input:focus { box-shadow: 0 1px 0 var(--color-ink); }
+/* Keeps Chrome from painting a box behind saved logins. */
+.line-input:-webkit-autofill { transition: background-color 99999s; }
+.menu-row::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 1px;
+  background: rgb(82 15 48 / 0.35);
+  transform-origin: left;
+  animation: menu-line 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation-delay: calc(0.2s + var(--i) * 0.045s);
+}
+.menu-word {
+  animation: menu-word 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation-delay: calc(0.22s + var(--i) * 0.045s);
+}
+.menu-x { animation: menu-x 0.5s 0.15s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.menu-foot { animation: rise 0.45s 0.65s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+@keyframes menu-line { from { transform: scaleX(0); } }
+@keyframes menu-word { from { transform: translateY(110%) rotate(3deg); } }
+@keyframes menu-x { from { opacity: 0; transform: rotate(-90deg); } }
+
+/* Sections rise in one after another. */
+.stagger > * {
+  animation: rise 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.stagger > *:nth-child(2) { animation-delay: 0.06s; }
+.stagger > *:nth-child(3) { animation-delay: 0.12s; }
+.stagger > *:nth-child(4) { animation-delay: 0.18s; }
+.stagger > *:nth-child(5) { animation-delay: 0.24s; }
+.stagger > *:nth-child(n + 6) { animation-delay: 0.3s; }
+
+.pulse-ring {
+  animation: pulse-ring 1.6s ease-out infinite;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  scrollbar-width: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-delay: 0s !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
