@@ -64,3 +64,19 @@ export function subscribe(fn: () => void) {
     listeners.delete(fn);
   };
 }
+
+/* Gifts already opened on this device. Kept apart from the data, so a demo reset does not bring them back. */
+const GIFTS = "bbm-attendance:gifts-opened";
+
+export function readOpenedGifts(): string[] {
+  try {
+    const ids = JSON.parse(window.localStorage.getItem(GIFTS) ?? "[]");
+    return Array.isArray(ids) ? ids : [];
+  } catch {
+    return [];
+  }
+}
+
+export function writeOpenedGift(userId: string) {
+  window.localStorage.setItem(GIFTS, JSON.stringify([...new Set([...readOpenedGifts(), userId])]));
+}

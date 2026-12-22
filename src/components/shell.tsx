@@ -29,6 +29,7 @@ import { fetchScope, getSessionUserId, signOut, subscribe } from "@/lib/db";
 import { fmtDistance } from "@/lib/geo";
 import { fmtKey, toKey } from "@/lib/time";
 import { keepsAttendance, type Role, type Scope } from "@/lib/types";
+import { Gift } from "./gift";
 import { useToast } from "./toast";
 import { Button, Spinner } from "./ui";
 
@@ -203,6 +204,7 @@ function Frame({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="app-page isolate min-h-dvh bg-[#fdf3f8] lg:pl-[272px]">
+      {pathname === "/overview" && <Gift key={me.id} />}
       {/* Phone and tablet: the logo colours drift behind every page. */}
       <div aria-hidden className="pointer-events-none fixed inset-0 -z-10 overflow-hidden lg:hidden">
         <Colors className="colors-page" />

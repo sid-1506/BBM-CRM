@@ -29,7 +29,7 @@ import {
   type WorkMode,
 } from "@/lib/types";
 import * as session from "./session";
-import { readDB, subscribe, writeDB } from "./store";
+import { readDB, subscribe, writeDB, readOpenedGifts, writeOpenedGift } from "./store";
 
 export { subscribe };
 
@@ -673,4 +673,21 @@ export async function resetDemoData(actorId: string) {
   await tick();
   actor(readDB(), actorId, "super");
   writeDB(buildSeed());
+}
+
+/* ------------------------------------------------------------------ */
+/* Gift from Voyager Studio                                            */
+/* ------------------------------------------------------------------ */
+
+const GIFT_FOR = ["u-junaid", "u-meet"];
+
+/** True until the person opens their gift. It never comes back after that. */
+export async function hasGiftWaiting(actorId: string) {
+  await tick();
+  return GIFT_FOR.includes(actorId) && !readOpenedGifts().includes(actorId);
+}
+
+export async function markGiftOpened(actorId: string) {
+  await tick();
+  writeOpenedGift(actorId);
 }
