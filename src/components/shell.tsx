@@ -279,7 +279,7 @@ function Frame({ children }: { children: React.ReactNode }) {
         </div>
       </header>
 
-      {/* Mobile menu: every option shows at once, over still logo colours. */}
+      {/* Mobile menu: opens as a circle from the menu button, over drifting logo colours. */}
       {sheet && (
         <div
           role="dialog"
@@ -294,12 +294,12 @@ function Frame({ children }: { children: React.ReactNode }) {
           <div className="relative flex h-full flex-col overflow-y-auto px-5 pb-6">
             <div className="flex h-[72px] shrink-0 items-center justify-between">
               <Logo />
-              <button onClick={() => setClosing(true)} aria-label="Close menu" className="-mr-2.5 grid h-11 w-11 place-items-center rounded-full text-ink">
+              <button onClick={() => setClosing(true)} aria-label="Close menu" className="menu-x -mr-2.5 grid h-11 w-11 place-items-center rounded-full text-ink">
                 <X size={26} strokeWidth={1.6} />
               </button>
             </div>
             <nav aria-label="Menu" className="mt-2 flex-1">
-              {mine.map((r) => {
+              {mine.map((r, i) => {
                 const on = pathname === r.href;
                 return (
                   <Link
@@ -307,9 +307,10 @@ function Frame({ children }: { children: React.ReactNode }) {
                     href={r.href}
                     onClick={() => (on ? setClosing(true) : setSheet(false))}
                     aria-current={on ? "page" : undefined}
+                    style={{ "--i": i } as React.CSSProperties}
                     className={`menu-row group relative flex min-h-[54px] items-center overflow-hidden text-[28px] font-semibold tracking-[-0.045em] ${on ? "text-berry" : "text-ink"}`}
                   >
-                    <span className="flex flex-1 items-center gap-3">
+                    <span className="menu-word flex flex-1 items-center gap-3">
                       {on && <span aria-hidden className="h-2.5 w-2.5 rounded-full bg-berry" />}
                       {r.label}
                       {r.href === "/requests" && <Count n={badge} />}
@@ -319,7 +320,7 @@ function Frame({ children }: { children: React.ReactNode }) {
                 );
               })}
             </nav>
-            <div className="mt-5">
+            <div className="menu-foot mt-5">
               <Button onClick={logout} className="w-full">
                 <LogOut size={17} /> Log out
               </Button>

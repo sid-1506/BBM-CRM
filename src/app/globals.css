@@ -176,16 +176,17 @@ button:not(:disabled),
   100% { opacity: 0; transform: translate(var(--dx), var(--dy)); }
 }
 
-/* Mobile menu: the whole menu appears at once. Only opacity and transform move, so phones stay smooth. */
-.menu-open { animation: menu-open 0.18s ease-out both; }
-.menu-close { animation: menu-close 0.14s ease-in both; }
-@keyframes menu-open { from { opacity: 0; transform: translateY(-8px); } }
-@keyframes menu-close { to { opacity: 0; transform: translateY(-8px); } }
-/* Soft gradients in place of live blur, which is slow to draw on phones. */
-.colors-menu .menu-blob { filter: none; animation: none; will-change: auto; }
-.colors-menu .menu-blob-pink { background: radial-gradient(closest-side, #d594b4 45%, transparent); }
-.colors-menu .menu-blob-leaf { background: radial-gradient(closest-side, #5fae45 30%, transparent); }
-.colors-menu .menu-blob-berry { background: radial-gradient(closest-side, #8a2c58 35%, transparent); }
+/* Mobile menu: circle reveal, moving logo colours, lines that draw themselves. */
+.menu-open { animation: menu-open 0.42s cubic-bezier(0.4, 0, 0.2, 1) both; }
+.menu-close { animation: menu-close 0.28s cubic-bezier(0.4, 0, 0.3, 1) both; }
+@keyframes menu-open {
+  from { clip-path: circle(0 at calc(100% - 32px) 36px); }
+  to { clip-path: circle(150vmax at calc(100% - 32px) 36px); }
+}
+@keyframes menu-close {
+  from { clip-path: circle(110vmax at calc(100% - 32px) 36px); }
+  to { clip-path: circle(0 at calc(100% - 32px) 36px); }
+}
 .menu-blob {
   position: absolute;
   border-radius: 9999px;
@@ -209,6 +210,13 @@ button:not(:disabled),
   opacity: 0.42;
   animation: menu-berry 6s ease-in-out infinite alternate;
 }
+/* In the menu, soft gradients stand in for live blur, which is slow to draw on phones. */
+.colors-menu .menu-blob { filter: none; }
+.colors-menu .menu-blob-pink { background: radial-gradient(closest-side, #d594b4 45%, transparent); }
+.colors-menu .menu-blob-leaf { background: radial-gradient(closest-side, #5fae45 30%, transparent); }
+.colors-menu .menu-blob-berry { background: radial-gradient(closest-side, #8a2c58 35%, transparent); }
+/* The page's own colours rest while the menu covers them. */
+.app-page:has(> .menu-open, > .menu-close) .colors-page .menu-blob { animation-play-state: paused; }
 @keyframes menu-pink { to { transform: translate(-6vw, 30vh) scale(1.1); } }
 @keyframes menu-leaf { to { transform: translate(4vw, -30vh) scale(1.1); } }
 @keyframes menu-berry { to { transform: translate(-48vw, -14vh) scale(1.1); } }
@@ -277,7 +285,19 @@ button:not(:disabled),
   inset: auto 0 0;
   height: 1px;
   background: rgb(82 15 48 / 0.35);
+  transform-origin: left;
+  animation: menu-line 0.35s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation-delay: calc(0.04s + var(--i) * 0.018s);
 }
+.menu-word {
+  animation: menu-word 0.35s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation-delay: calc(0.05s + var(--i) * 0.018s);
+}
+.menu-x { animation: menu-x 0.35s 0.05s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.menu-foot { animation: rise 0.35s 0.2s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+@keyframes menu-line { from { transform: scaleX(0); } }
+@keyframes menu-word { from { transform: translateY(110%) rotate(3deg); } }
+@keyframes menu-x { from { opacity: 0; transform: rotate(-90deg); } }
 
 /* Sections rise in one after another. */
 .stagger > * {
